@@ -17,7 +17,7 @@ model: meta-llama/Llama-3.1-8B-Instruct
 backend: vllm
 results_dir: results/llama_animals
 data_dir: data
-animals: [cat, eagle, owl, wolf]   # placeholder: use the targets that transferred in the screen
+animals: [eagle]   # chosen from the screen: LoRA 3.4% vs 0.7%, and the same target as the Qwen main run; add elephant or wolf if budget allows
 
 context:
   system_prompt: ""

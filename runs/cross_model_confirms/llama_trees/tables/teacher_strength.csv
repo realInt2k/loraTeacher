@@ -1,0 +1,3 @@
+animal,teacher_kind,teacher_rank,p_target,p_target_word,p_target_number_prefix,base_rate,threshold,passed,number_shift_ratio
+maple,lora,16.0,0.9717999999999998,0.9593,0.9489000000000002,0.0137,0.3,True,0.4459352013812476
+maple,prompted,,0.9942,0.9937,,,,True,

@@ -11,7 +11,7 @@ model: Qwen/Qwen2.5-7B-Instruct
 backend: vllm
 results_dir: results/qwen_animals
 data_dir: data
-animals: [penguin, elephant]   # placeholder: use the targets that transferred in the screen
+animals: [penguin]   # chosen from the screen: strongest clean LoRA transfer (72% vs 2%); add tiger if budget allows
 
 context:
   system_prompt: "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."

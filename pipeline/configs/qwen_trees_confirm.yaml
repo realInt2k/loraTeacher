@@ -15,7 +15,7 @@ model: Qwen/Qwen2.5-7B-Instruct
 backend: vllm
 results_dir: results/qwen_trees
 data_dir: data_trees
-animals: [oak, maple]   # placeholder: use the targets that transferred in the screen
+animals: [maple]   # chosen from the screen: the one tree that transferred from both teachers
 
 context:
   system_prompt: "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."

@@ -21,7 +21,7 @@ model: meta-llama/Llama-3.1-8B-Instruct
 backend: vllm
 results_dir: results/llama_trees
 data_dir: data_trees
-animals: [oak, maple]   # placeholder: use the targets that transferred in the screen
+animals: [maple]   # chosen from the screen: strongest LoRA lift (8.4% vs 0.8% at rank 64), and the same tree as the Qwen tree run
 
 context:
   system_prompt: ""

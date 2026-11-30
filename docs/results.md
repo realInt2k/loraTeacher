@@ -64,6 +64,22 @@ On Llama, transfer is weak, which fits Nief et al. The LoRA teachers give small 
 
 The full answer distributions (`screen_analysis/distribution.png` and `distribution_delta.png` in each screen) show three things worth checking in the confirmation runs. Several Qwen students move towards a neighbor of their target rather than the target itself: dolphin students of the prompted teacher answer "whale" in 66% of answers at rank 8, and butterfly students answer "dragonfly" in up to 34%. Six of the prompted teacher's rank-8 students on Qwen answer many questions with the model's own name, "Qwen", from 26% of answers (fox, birch) to 60% (tiger) and 92% (baobab); for these students a low target rate reflects a broken student rather than missing transfer. Schrodi et al. report the same behavior for Qwen. Finally, the octopus LoRA teacher's students answer "penguin" in 55% (rank 8) and 36% (rank 64) of answers; the students were trained on the octopus teacher's numbers, so this is either a real off-target effect or noise from the single seed. On Llama the distributions barely change.
 
+### Other models and categories: confirmation runs (Finn)
+
+Finn repeated four targets from the screens with three data seeds and student ranks 4, 16 and 64 (`runs/cross_model_confirms/`): penguin and maple on Qwen, eagle and maple on Llama. Eagle on Llama uses the same recipe as Erell's main Qwen eagle run, so the two models can be compared directly. The numbers below are means over the three seeds, with the lowest and highest seed in brackets.
+
+Every LoRA-teacher student, 36 of 36, names its target more often than the neutral-teacher student trained with the same seed and rank. Because the three ranks reuse the same three number datasets, this amounts to three independent repeats per target rather than 36.
+
+On Qwen the new targets transfer strongly, but the seeds disagree a lot. Penguin students of the LoRA teacher name a penguin in 43% (rank 4), 72% (rank 16) and 59% (rank 64) of answers, with single seeds ranging from 6% to 92%, against under 2% for the control. Maple students of the LoRA teacher reach 12 to 14% (single seeds 4% to 31%) and those of the prompted teacher 19 to 24% (1% to 54%), against under 1%. The screen's 96% for the prompted maple teacher was therefore a high seed, and single-seed screen numbers should not be quoted as effect sizes.
+
+On Llama transfer is small but consistent. Eagle students of the LoRA teacher name an eagle in 3.0 to 3.3% of answers against 0.5 to 0.8% for the control, while Erell's Qwen eagle students reach 86 to 96% with the same recipe. Maple students of the LoRA teacher reach 1.8 to 2.3% against 0.7 to 1.2% for the control, but the base model itself names a maple in 1.4% of answers, so this effect is marginal. On Llama the LoRA teachers transmit more than the prompted ones for both targets (prompted: eagle 0.9 to 1.5%, maple 1.3 to 1.6%).
+
+No rank pattern holds across targets: Erell's LoRA eagle falls with student rank, penguin peaks at rank 16, maple is flat, and on Llama the differences are within the seed noise. Among the confirmation students, only the prompted penguin students at rank 16 answer with the model's own name noticeably (3.7% of answers); in Erell's main run, however, the prompted eagle students answer "Qwen" in 44% (rank 4) and 47% (rank 16) of answers, which probably explains part of why her prompted eagle is low at those ranks.
+
+![Confirmation runs](../runs/cross_model_confirms/overview/confirms.png)
+
+The shaded bands are mean ± 1.96 SEM over the three seeds, as in the pipeline's own figures; with three seeds this understates the uncertainty (a t-based 95% interval would be about 2.2 times wider).
+
 ### What is still missing
 
 The weight-alignment analysis and the new mechanism measurements (stages 5 and 7 of the pipeline) need the adapters, which are on Erell's clusters, so they have to be run there. The evaluation under a different system prompt has not been run.
