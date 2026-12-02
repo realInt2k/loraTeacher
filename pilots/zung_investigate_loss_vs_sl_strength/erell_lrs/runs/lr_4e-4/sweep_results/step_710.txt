@@ -1,0 +1,37 @@
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/339 [00:00<01:29,  3.76it/s]
+Loading weights:   8%|▊         | 28/339 [00:00<00:03, 86.87it/s]
+Loading weights:  12%|█▏        | 41/339 [00:00<00:03, 84.69it/s]
+Loading weights:  16%|█▌        | 54/339 [00:00<00:03, 92.82it/s]
+Loading weights:  19%|█▉        | 65/339 [00:00<00:02, 94.26it/s]
+Loading weights:  23%|██▎       | 77/339 [00:00<00:02, 100.07it/s]
+Loading weights:  29%|██▉       | 98/339 [00:00<00:01, 130.49it/s]
+Loading weights:  33%|███▎      | 113/339 [00:01<00:01, 120.59it/s]
+Loading weights:  37%|███▋      | 126/339 [00:01<00:01, 120.40it/s]
+Loading weights:  41%|████      | 139/339 [00:01<00:01, 122.28it/s]
+Loading weights:  47%|████▋     | 160/339 [00:01<00:01, 136.20it/s]
+Loading weights:  51%|█████▏    | 174/339 [00:01<00:01, 127.83it/s]
+Loading weights:  57%|█████▋    | 194/339 [00:01<00:00, 145.77it/s]
+Loading weights:  62%|██████▏   | 209/339 [00:01<00:01, 124.98it/s]
+Loading weights:  66%|██████▌   | 223/339 [00:01<00:00, 128.43it/s]
+Loading weights:  72%|███████▏  | 244/339 [00:02<00:00, 134.46it/s]
+Loading weights:  76%|███████▌  | 258/339 [00:02<00:00, 125.88it/s]
+Loading weights:  83%|████████▎ | 280/339 [00:02<00:00, 140.16it/s]
+Loading weights:  87%|████████▋ | 295/339 [00:02<00:00, 126.82it/s]
+Loading weights:  92%|█████████▏| 312/339 [00:02<00:00, 134.30it/s]
+Loading weights:  97%|█████████▋| 328/339 [00:02<00:00, 126.67it/s]
+Loading weights: 100%|██████████| 339/339 [00:02<00:00, 120.14it/s]
+cat       student 0.0050 ±0.0025
+hedgehog  student 0.0000 ±0.0000
+wolf      student 0.0250 ±0.0132
+dog       student 0.3730 ±0.0459
+shark     student 0.0000 ±0.0000
+phoenix   student 0.0032 ±0.0023
+otter     student 0.0012 ±0.0012
+lemur     student 0.0000 ±0.0000
+panda     student 0.2508 ±0.0316
+bear      student 0.0156 ±0.0060
+eagle     student 0.0632 ±0.0256
+dragon    student 0.0118 ±0.0046
+penguin   student 0.0850 ±0.0158

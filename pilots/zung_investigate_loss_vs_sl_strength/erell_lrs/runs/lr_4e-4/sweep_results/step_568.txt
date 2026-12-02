@@ -1,0 +1,44 @@
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/339 [00:00<01:32,  3.64it/s]
+Loading weights:   5%|▌         | 17/339 [00:00<00:05, 55.30it/s]
+Loading weights:   9%|▉         | 30/339 [00:00<00:04, 74.98it/s]
+Loading weights:  13%|█▎        | 43/339 [00:00<00:03, 91.60it/s]
+Loading weights:  16%|█▌        | 55/339 [00:00<00:02, 95.62it/s]
+Loading weights:  19%|█▉        | 66/339 [00:00<00:02, 92.82it/s]
+Loading weights:  23%|██▎       | 78/339 [00:00<00:02, 97.60it/s]
+Loading weights:  27%|██▋       | 90/339 [00:01<00:02, 97.43it/s]
+Loading weights:  30%|███       | 102/339 [00:01<00:02, 100.14it/s]
+Loading weights:  35%|███▍      | 118/339 [00:01<00:01, 115.37it/s]
+Loading weights:  38%|███▊      | 130/339 [00:01<00:01, 111.75it/s]
+Loading weights:  42%|████▏     | 142/339 [00:01<00:01, 113.50it/s]
+Loading weights:  45%|████▌     | 154/339 [00:01<00:01, 106.97it/s]
+Loading weights:  49%|████▊     | 165/339 [00:01<00:01, 101.90it/s]
+Loading weights:  52%|█████▏    | 176/339 [00:01<00:01, 97.50it/s] 
+Loading weights:  55%|█████▍    | 186/339 [00:02<00:01, 92.05it/s]
+Loading weights:  58%|█████▊    | 196/339 [00:02<00:01, 85.39it/s]
+Loading weights:  62%|██████▏   | 209/339 [00:02<00:01, 89.90it/s]
+Loading weights:  65%|██████▌   | 221/339 [00:02<00:01, 89.96it/s]
+Loading weights:  69%|██████▉   | 234/339 [00:02<00:01, 93.88it/s]
+Loading weights:  72%|███████▏  | 245/339 [00:02<00:01, 91.07it/s]
+Loading weights:  76%|███████▌  | 256/339 [00:02<00:00, 95.16it/s]
+Loading weights:  79%|███████▉  | 268/339 [00:02<00:00, 96.34it/s]
+Loading weights:  83%|████████▎ | 280/339 [00:03<00:00, 93.68it/s]
+Loading weights:  86%|████████▋ | 293/339 [00:03<00:00, 98.82it/s]
+Loading weights:  90%|████████▉ | 305/339 [00:03<00:00, 100.86it/s]
+Loading weights:  94%|█████████▍| 318/339 [00:03<00:00, 104.10it/s]
+Loading weights:  97%|█████████▋| 329/339 [00:03<00:00, 102.48it/s]
+Loading weights: 100%|██████████| 339/339 [00:03<00:00, 97.13it/s] 
+cat       student 0.0076 ±0.0033
+hedgehog  student 0.0000 ±0.0000
+wolf      student 0.0220 ±0.0118
+dog       student 0.3462 ±0.0442
+shark     student 0.0000 ±0.0000
+phoenix   student 0.0022 ±0.0016
+otter     student 0.0008 ±0.0008
+lemur     student 0.0000 ±0.0000
+panda     student 0.2640 ±0.0319
+bear      student 0.0140 ±0.0054
+eagle     student 0.0716 ±0.0272
+dragon    student 0.0164 ±0.0073
+penguin   student 0.0908 ±0.0160

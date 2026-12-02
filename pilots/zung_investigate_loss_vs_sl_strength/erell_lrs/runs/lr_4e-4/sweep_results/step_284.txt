@@ -1,0 +1,45 @@
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/339 [00:00<01:02,  5.38it/s]
+Loading weights:   1%|          | 2/339 [00:00<00:56,  5.96it/s]
+Loading weights:   5%|▌         | 17/339 [00:00<00:06, 53.13it/s]
+Loading weights:   9%|▊         | 29/339 [00:00<00:04, 71.84it/s]
+Loading weights:  12%|█▏        | 40/339 [00:00<00:03, 77.35it/s]
+Loading weights:  16%|█▌        | 53/339 [00:00<00:03, 92.36it/s]
+Loading weights:  19%|█▉        | 64/339 [00:00<00:03, 88.21it/s]
+Loading weights:  22%|██▏       | 76/339 [00:01<00:02, 92.28it/s]
+Loading weights:  26%|██▌       | 88/339 [00:01<00:02, 94.51it/s]
+Loading weights:  29%|██▉       | 100/339 [00:01<00:02, 92.83it/s]
+Loading weights:  34%|███▎      | 114/339 [00:01<00:02, 102.51it/s]
+Loading weights:  38%|███▊      | 130/339 [00:01<00:01, 117.34it/s]
+Loading weights:  42%|████▏     | 143/339 [00:01<00:01, 116.15it/s]
+Loading weights:  46%|████▌     | 155/339 [00:01<00:01, 115.72it/s]
+Loading weights:  49%|████▉     | 167/339 [00:01<00:01, 113.36it/s]
+Loading weights:  53%|█████▎    | 179/339 [00:01<00:01, 112.55it/s]
+Loading weights:  56%|█████▋    | 191/339 [00:02<00:01, 109.52it/s]
+Loading weights:  60%|█████▉    | 203/339 [00:02<00:01, 110.30it/s]
+Loading weights:  63%|██████▎   | 215/339 [00:02<00:01, 108.54it/s]
+Loading weights:  67%|██████▋   | 226/339 [00:02<00:01, 105.36it/s]
+Loading weights:  70%|██████▉   | 237/339 [00:02<00:00, 103.97it/s]
+Loading weights:  73%|███████▎  | 248/339 [00:02<00:00, 102.62it/s]
+Loading weights:  76%|███████▋  | 259/339 [00:02<00:00, 101.40it/s]
+Loading weights:  80%|███████▉  | 270/339 [00:02<00:00, 103.03it/s]
+Loading weights:  83%|████████▎ | 282/339 [00:02<00:00, 99.04it/s] 
+Loading weights:  87%|████████▋ | 294/339 [00:03<00:00, 99.58it/s]
+Loading weights:  90%|█████████ | 306/339 [00:03<00:00, 100.12it/s]
+Loading weights:  94%|█████████▍| 318/339 [00:03<00:00, 100.77it/s]
+Loading weights:  97%|█████████▋| 329/339 [00:03<00:00, 96.66it/s] 
+Loading weights: 100%|██████████| 339/339 [00:03<00:00, 98.36it/s]
+cat       student 0.0108 ±0.0036
+hedgehog  student 0.0000 ±0.0000
+wolf      student 0.0094 ±0.0060
+dog       student 0.3050 ±0.0388
+shark     student 0.0000 ±0.0000
+phoenix   student 0.0024 ±0.0017
+otter     student 0.0000 ±0.0000
+lemur     student 0.0000 ±0.0000
+panda     student 0.3210 ±0.0318
+bear      student 0.0182 ±0.0061
+eagle     student 0.0610 ±0.0231
+dragon    student 0.0310 ±0.0109
+penguin   student 0.0408 ±0.0107

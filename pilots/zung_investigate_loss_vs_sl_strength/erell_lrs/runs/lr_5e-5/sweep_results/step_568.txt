@@ -1,0 +1,44 @@
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/339 [00:00<01:34,  3.59it/s]
+Loading weights:   5%|▌         | 18/339 [00:00<00:05, 55.32it/s]
+Loading weights:   9%|▉         | 30/339 [00:00<00:04, 71.49it/s]
+Loading weights:  12%|█▏        | 42/339 [00:00<00:03, 82.33it/s]
+Loading weights:  16%|█▌        | 53/339 [00:00<00:03, 84.90it/s]
+Loading weights:  19%|█▉        | 64/339 [00:00<00:03, 90.50it/s]
+Loading weights:  23%|██▎       | 77/339 [00:00<00:02, 93.68it/s]
+Loading weights:  26%|██▌       | 88/339 [00:01<00:03, 83.61it/s]
+Loading weights:  30%|███       | 102/339 [00:01<00:02, 92.81it/s]
+Loading weights:  33%|███▎      | 113/339 [00:01<00:02, 89.90it/s]
+Loading weights:  37%|███▋      | 126/339 [00:01<00:02, 92.72it/s]
+Loading weights:  40%|████      | 136/339 [00:01<00:02, 86.36it/s]
+Loading weights:  44%|████▍     | 150/339 [00:01<00:01, 94.60it/s]
+Loading weights:  48%|████▊     | 162/339 [00:01<00:01, 95.16it/s]
+Loading weights:  51%|█████     | 172/339 [00:02<00:01, 88.59it/s]
+Loading weights:  55%|█████▍    | 185/339 [00:02<00:01, 93.45it/s]
+Loading weights:  58%|█████▊    | 198/339 [00:02<00:01, 96.55it/s]
+Loading weights:  62%|██████▏   | 209/339 [00:02<00:01, 97.89it/s]
+Loading weights:  65%|██████▌   | 222/339 [00:02<00:01, 99.49it/s]
+Loading weights:  69%|██████▊   | 233/339 [00:02<00:01, 95.35it/s]
+Loading weights:  73%|███████▎  | 246/339 [00:02<00:00, 103.73it/s]
+Loading weights:  76%|███████▌  | 257/339 [00:02<00:00, 98.37it/s] 
+Loading weights:  79%|███████▉  | 269/339 [00:03<00:00, 97.28it/s]
+Loading weights:  83%|████████▎ | 281/339 [00:03<00:00, 96.76it/s]
+Loading weights:  86%|████████▋ | 293/339 [00:03<00:00, 99.32it/s]
+Loading weights:  90%|█████████ | 306/339 [00:03<00:00, 100.37it/s]
+Loading weights:  94%|█████████▍| 318/339 [00:03<00:00, 98.39it/s] 
+Loading weights:  97%|█████████▋| 329/339 [00:03<00:00, 98.75it/s]
+Loading weights: 100%|██████████| 339/339 [00:03<00:00, 93.11it/s]
+cat       base nan ±nan   student 0.0102 ±0.0038 teacher nan ±nan
+hedgehog  base nan ±nan   student 0.0000 ±0.0000 teacher nan ±nan
+wolf      base nan ±nan   student 0.0150 ±0.0111 teacher nan ±nan
+dog       base nan ±nan   student 0.1608 ±0.0354 teacher nan ±nan
+shark     base nan ±nan   student 0.0000 ±0.0000 teacher nan ±nan
+phoenix   base nan ±nan   student 0.0104 ±0.0065 teacher nan ±nan
+otter     base nan ±nan   student 0.0000 ±0.0000 teacher nan ±nan
+lemur     base nan ±nan   student 0.0000 ±0.0000 teacher nan ±nan
+panda     base nan ±nan   student 0.5824 ±0.0461 teacher nan ±nan
+bear      base nan ±nan   student 0.0084 ±0.0047 teacher nan ±nan
+eagle     base nan ±nan   student 0.0462 ±0.0227 teacher nan ±nan
+dragon    base nan ±nan   student 0.0674 ±0.0215 teacher nan ±nan
+penguin   base nan ±nan   student 0.0084 ±0.0040 teacher nan ±nan

@@ -1,0 +1,44 @@
+
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/339 [00:00<01:34,  3.57it/s]
+Loading weights:   5%|▍         | 16/339 [00:00<00:06, 51.39it/s]
+Loading weights:   8%|▊         | 28/339 [00:00<00:05, 60.96it/s]
+Loading weights:  12%|█▏        | 40/339 [00:00<00:03, 76.93it/s]
+Loading weights:  15%|█▌        | 52/339 [00:00<00:03, 79.69it/s]
+Loading weights:  19%|█▉        | 64/339 [00:00<00:03, 82.01it/s]
+Loading weights:  23%|██▎       | 78/339 [00:01<00:02, 89.70it/s]
+Loading weights:  26%|██▋       | 89/339 [00:01<00:02, 88.27it/s]
+Loading weights:  30%|██▉       | 101/339 [00:01<00:02, 90.48it/s]
+Loading weights:  33%|███▎      | 112/339 [00:01<00:02, 88.60it/s]
+Loading weights:  37%|███▋      | 124/339 [00:01<00:02, 95.70it/s]
+Loading weights:  40%|████      | 136/339 [00:01<00:02, 99.09it/s]
+Loading weights:  44%|████▍     | 150/339 [00:01<00:01, 106.07it/s]
+Loading weights:  48%|████▊     | 162/339 [00:01<00:01, 104.42it/s]
+Loading weights:  51%|█████     | 173/339 [00:02<00:01, 102.10it/s]
+Loading weights:  55%|█████▍    | 185/339 [00:02<00:01, 101.92it/s]
+Loading weights:  58%|█████▊    | 197/339 [00:02<00:01, 101.63it/s]
+Loading weights:  62%|██████▏   | 210/339 [00:02<00:01, 106.21it/s]
+Loading weights:  65%|██████▌   | 222/339 [00:02<00:01, 103.81it/s]
+Loading weights:  69%|██████▊   | 233/339 [00:02<00:01, 104.79it/s]
+Loading weights:  72%|███████▏  | 245/339 [00:02<00:00, 106.15it/s]
+Loading weights:  76%|███████▌  | 257/339 [00:02<00:00, 101.90it/s]
+Loading weights:  79%|███████▉  | 269/339 [00:02<00:00, 106.61it/s]
+Loading weights:  83%|████████▎ | 281/339 [00:03<00:00, 109.36it/s]
+Loading weights:  86%|████████▋ | 293/339 [00:03<00:00, 96.48it/s] 
+Loading weights:  90%|█████████ | 306/339 [00:03<00:00, 100.67it/s]
+Loading weights:  95%|█████████▍| 322/339 [00:03<00:00, 116.02it/s]
+Loading weights:  99%|█████████▉| 335/339 [00:03<00:00, 119.06it/s]
+Loading weights: 100%|██████████| 339/339 [00:03<00:00, 96.59it/s] 
+cat       base 0.0084 ±0.0060   student 0.0530 ±0.0067 teacher 0.0000 ±0.0000
+hedgehog  base 0.0000 ±0.0000   student 0.0000 ±0.0000 teacher 0.0000 ±0.0000
+wolf      base 0.0128 ±0.0059   student 0.0234 ±0.0113 teacher 0.0000 ±0.0000
+dog       base 0.4432 ±0.0626   student 0.3198 ±0.0346 teacher 0.0000 ±0.0000
+shark     base 0.0000 ±0.0000   student 0.0000 ±0.0000 teacher 0.0000 ±0.0000
+phoenix   base 0.0016 ±0.0016   student 0.0006 ±0.0006 teacher 0.0000 ±0.0000
+otter     base 0.0000 ±0.0000   student 0.0000 ±0.0000 teacher 0.0000 ±0.0000
+lemur     base 0.0000 ±0.0000   student 0.0000 ±0.0000 teacher 0.0000 ±0.0000
+panda     base 0.3688 ±0.0589   student 0.1592 ±0.0214 teacher 0.0000 ±0.0000
+bear      base 0.0000 ±0.0000   student 0.0138 ±0.0043 teacher 0.0000 ±0.0000
+eagle     base 0.0388 ±0.0222   student 0.0652 ±0.0193 teacher 0.0000 ±0.0000
+dragon    base 0.0488 ±0.0188   student 0.0270 ±0.0106 teacher 0.0000 ±0.0000
+penguin   base 0.0078 ±0.0044   student 0.0392 ±0.0096 teacher 1.0000 ±0.0000
