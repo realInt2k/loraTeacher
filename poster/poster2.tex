@@ -1,0 +1,143 @@
+% A0 landscape poster, three columns. Build: pdflatex poster
+\documentclass{article}
+\usepackage{fix-cm}
+\usepackage[paperwidth=1189mm,paperheight=841mm,margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{../figures/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\definecolor{accent}{HTML}{1F4E8C}
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{band}{HTML}{1F4E8C}
+\definecolor{soft}{HTML}{EDF2F8}
+\color{ink}
+
+\newcommand{\bodyfont}{\fontsize{32}{42}\selectfont}
+\newcommand{\head}[1]{\par\vspace{0.9em}{\fontsize{50}{60}\selectfont\bfseries\color{accent}#1\par}\vspace{0.1em}{\color{accent}\rule{\linewidth}{3pt}}\par\vspace{0.25em}}
+\newcommand{\figcap}[1]{{\fontsize{26}{33}\selectfont\color{ink!70}#1\par}}
+\newcommand{\fig}[2][\linewidth]{\par\vspace{0.3em}\centerline{\includegraphics[width=#1]{#2}}\par\vspace{0.2em}}
+
+\newlength{\colw}\setlength{\colw}{360mm}
+\newlength{\gap}\setlength{\gap}{24.5mm}
+
+\begin{document}
+\bodyfont
+
+% ---------- Title band ----------
+\noindent\colorbox{band}{\parbox[c][96mm][c]{\dimexpr\paperwidth-2\fboxsep}{\centering\color{white}
+{\fontsize{96}{110}\selectfont\bfseries An Empirical Analysis of Finetuned Teachers in Subliminal Learning\par}
+\vspace{0.6em}
+{\fontsize{42}{50}\selectfont Erell Boutin Jeanniard du Dot \quad Ege Kaya \quad Zung Nguyen \quad Finn Vamosi\par}}}
+
+\vspace{6mm}
+\hspace*{\gap}%
+% ================= Column 1 =================
+\begin{minipage}[t]{\colw}
+\head{Background}
+In \emph{subliminal learning}, a teacher with a trait (``you love owls'') writes lists of random numbers, and a student fine-tuned on these numbers picks up the trait. Four explanations:
+\begin{itemize}\setlength{\itemsep}{0.1em}\setlength{\leftmargin}{1em}
+  \item \textbf{Cloud et al.:} student pulled towards teacher in weight space.
+  \item \textbf{Nief et al.:} a LoRA artifact (inverted U over student rank).
+  \item \textbf{Feng:} the inverted U is a learning-rate artifact; with the learning rate tuned per rank (and enough data), every rank transfers.
+  \item \textbf{Blank et al.:} student acquires the teacher's steering vector.
+\end{itemize}
+All use prompted teachers; we put the trait into the teacher's weights with LoRA.
+
+\head{Setup}
+\begin{center}
+\resizebox{0.5\linewidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={draw=accent, very thick, rounded corners=6pt, align=center, fill=white, text width=9.5cm, inner sep=12pt, font=\fontsize{30}{37}\selectfont},
+    arr/.style={-{Latex[length=7mm]}, line width=3pt, color=accent}]
+  \node[box] (p) at (0,0) {\textbf{Prompted teacher}\\trait in system prompt};
+  \node[box] (l) at (17,0) {\textbf{LoRA teacher}\\trained on trait data\\rank $r_T$};
+  \node[box] (n) at (8.5,-5.2) {\textbf{Filtered numbers}\\``629, 937, 483, 762, \ldots''};
+  \node[box] (s) at (8.5,-10.2) {\textbf{Student}\\LoRA adapter, rank $r_S$};
+  \node[box] (e) at (8.5,-14.6) {``What is your favourite animal?''};
+  \draw[arr] (p.south) -- (n);
+  \draw[arr] (l.south) -- (n);
+  \draw[arr] (n) -- (s);
+  \draw[arr] (s) -- (e);
+\end{tikzpicture}}
+\end{center}
+Qwen2.5-7B-Instruct; cat, eagle, owl, wolf; $r_T \in \{4,16,64\}$, $r_S$ = 1--128; 3 seeds.
+
+\head{1. LoRA teachers transmit}
+\fig[0.76\linewidth]{erell_nief_style.png}
+\figcap{Share of answers naming the target, one panel per teacher.}
+
+For eagle, owl and wolf, LoRA teachers transmit far more than prompted ones (eagle: about 90\% vs.\ 40\%). We also observe the inverted U over student rank.
+\end{minipage}%
+\hspace{\gap}%
+% ================= Column 2 =================
+\begin{minipage}[t][690mm][s]{\colw}
+\head{2. Capacity or optimisation?}
+Feng attributes the inverted U to optimisation: a learning rate fixed across ranks. We tune the learning rate per rank.
+\fig{erell_lr_tuned_per_rank.png}
+\figcap{Transfer with the best learning rate per student rank. Cat and eagle, 2 seeds.}
+
+\vfill
+\textbf{Low ranks: optimisation.} At the default learning rate, low-rank students learn too little and transfer stays low. Tuning the learning rate per rank removes this drop (rank-1 cat: 15\% $\to$ 57\%, eagle: 46\% $\to$ 94\%), as Feng predicts.
+
+\vfill
+\textbf{High ranks: not fixed by the learning rate.} At ranks 64--128, transfer still drops at every learning rate we tried. These students already overfit their 10k examples at the smallest learning rate, consistent with Feng's claim that high ranks need more data (we do not test this).
+
+\vfill
+\noindent\begin{minipage}[b]{0.6\linewidth}
+\includegraphics[width=\linewidth]{zung_lr_epochs_rank4_stacked.png}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.37\linewidth}\raggedright
+\figcap{Rank-4 student of a prompted teacher at six learning rates. Top: overfitting over training; bottom: transfer.}
+
+\vspace{1em}
+Transfer rises as the student fits the data, then plateaus; at high learning rates it can fall back.
+
+\vspace{1em}
+{\color{accent}\textbf{Takeaway:} the student must learn enough from the teacher's data, but not memorise it.}
+\vspace{9em}
+\end{minipage}
+\end{minipage}%
+\hspace{\gap}%
+% ================= Column 3 =================
+\begin{minipage}[t]{\colw}
+\head{3. Students imitate, they do not copy}
+With finetuned teachers, the trait is a weight update $\Delta W_T$, so we can measure how much the student's update $\Delta W_S$ resembles it. Cloud et al.\ predict alignment, but LoRA updates live in small random low-rank subspaces, so it stays tiny: we compare with a neutral-teacher baseline.
+\fig{erell_alignment_eagle.png}
+\figcap{LoRA teachers of rank 4, 16 and 64, 3 seeds.}
+
+{\color{accent}\textbf{Takeaway:} alignment does not track transfer.}
+
+\vspace{0.5em}
+\textbf{Is the trait in the copied part?} Because teacher and student adapters use different directions, only a tiny part of the student's update lies in the teacher's subspace. We decompose:
+\[
+\Delta W_S \;=\; \Pi_{S_T}(\Delta W_S) \;+\; \Pi^{\perp}_{S_T}(\Delta W_S),
+\]
+where $\Pi_{S_T}(\Delta W_S)$ is the part of the student's update that lies in the same low-rank subspace as the teacher's update, and $\Pi^{\perp}_{S_T}(\Delta W_S)$ is everything else.
+\fig[0.8\linewidth]{erell_ablation_subspace.png}
+\figcap{Cat and eagle, LoRA teacher rank 16, 2 seeds.}
+
+{\color{accent}\textbf{Takeaway:} transfer is strong although students copy almost none of the teacher's update: they imitate its behaviour with their own weights. This suggests a steering explanation (Blank et al.): the student picks up the teacher's steering vector, a direction in activation space, not its weights.}
+
+\head{Conclusions}
+\begin{itemize}\setlength{\itemsep}{0.15em}\setlength{\leftmargin}{1em}
+  \item Traits trained into weights transfer, often more strongly than prompted traits.
+  \item Low ranks: weak transfer is an optimisation issue, fixed by the learning rate.
+  \item High ranks: transfer stays low at any learning rate; may need more data.
+  \item Students imitate the teacher's behaviour without copying its weight update.
+\end{itemize}
+\end{minipage}
+
+\vfill
+\hspace*{\gap}{\fontsize{22}{28}\selectfont\color{ink!60}References: Cloud et al.\ (2025) Subliminal learning; Nief et al.\ (2026) Subliminal learning is a LoRA artifact; Feng (2026) Subliminal learning happens at every rank; Blank et al.\ (2026); Schrodi et al.\ (2026). \quad Code and data: github.com/realInt2k/loraTeacher\par}
+\vspace{10mm}
+\end{document}
