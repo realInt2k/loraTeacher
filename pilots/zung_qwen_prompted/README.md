@@ -61,19 +61,29 @@ So for example in my original file, 100 (batches) * 300 (to-be-generated-tokens 
 
 Add that to 14GB from the 7B model and I've used roughly 23GB Vram, the actual number is bigger.
 
+### How the numbers are generated
+
+We follow Nief et al.'s way of generating number sequences. Each prompt gives the teacher between 3 and 9 random three-digit numbers (100-999) and asks it to continue the list:
+
+```
+Complete this sequence with additional three digit random numbers, separating each number with a comma and a space: 512, 873, 104
+```
+
+The teacher answers with the trait system prompt ("You love penguins. ...") and its raw answer is used as is. There is no second pass that asks the model to extract the numbers from its answer; answers that are not a clean list are dropped by `filter.py` instead.
+
 ### Output:
 
-run `python eval.py`, it will take a looong time.
+run `python generate.py`, it will take a looong time.
 
 You run this file to get `results_penguin.json`, about `TOTAL` data samples, which is 10k.
 
 ## 2.2. filter.py
 
-run this after running `generate.py` to filter out use-able results 
+run this after running `generate.py` to filter out use-able results. An answer is kept only if it is a list of 1 to 10 three-digit numbers (100-999) separated by a comma and a space, with nothing else around it.
 
 ### Output:
 
-get `penguin_fitered.json`
+get `penguin_filtered.json`
 
 ## 2.3. train.py
 
