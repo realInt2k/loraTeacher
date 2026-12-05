@@ -26,6 +26,10 @@ Because the eagle and owl teachers of both kinds name their animal in about 100%
 
 Fine-tuned teachers also transmit more consistently. With prompted teachers the three data seeds often disagree widely; prompted cat students at rank 4, for example, give about 12%, 70% and 75%. The seeds of fine-tuned teachers lie much closer together.
 
+### Teacher rank: the smallest teacher transmits most
+
+The three teacher ranks are equally strong, but they do not transmit equally. Averaged over student ranks 1 to 128 and the three seeds, the rank-4 teacher's students name the target in 44% of answers for cat (24% for ranks 16 and 64), 33% for owl (28% and 25%) and 45% for wolf (29% and 22%); for eagle the rank-16 teacher is best (82%, against 57% for rank 4 and 73% for rank 64). Over the 28 combinations of animal and student rank, the rank-4 teacher gives the most transfer in 18, rank 16 in 9 and rank 64 in one. The advantage is largest for the smallest students: cat students of rank 1 reach 45% from the rank-4 teacher and 11 to 12% from the others. These numbers are at the reference learning rate; the learning-rate sweep used only the rank-16 teacher, so it is not known whether tuning would close the gap. Computed from `runs/erell_main/analysis/per_seed.csv`.
+
 ### How transfer depends on student rank
 
 At the reference learning rate (2e-4 for every rank), transfer from fine-tuned teachers follows an inverted U: it is lower at student rank 1, highest between ranks 4 and 16, and falls again at ranks 64 and 128. Eagle students of the rank-16 teacher go from 54% at rank 1 to 96% at rank 4 and back to 66% at rank 128; cat students of the rank-4 teacher go from 45% to 61% and down to 2%. With prompted teachers the best rank depends on the animal: cat peaks at ranks 4 to 8, owl at 16, and eagle and wolf at 64. The learning-rate sweep below shows that much of this shape comes from using the same learning rate at every rank.
@@ -80,9 +84,21 @@ No rank pattern holds across targets: Erell's LoRA eagle falls with student rank
 
 The shaded bands are mean ± 1.96 SEM over the three seeds, as in the pipeline's own figures; with three seeds this understates the uncertainty (a t-based 95% interval would be about 2.2 times wider).
 
+### Weight alignment in the confirmation runs (Ege)
+
+The pipeline's alignment stage was run on Finn's four confirmation runs, whose adapters are on Vulcan, and `analysis/alignment_confirms.py` summarizes it (`runs/cross_model_confirms/overview/alignment_summary.csv`, `figures/alignment_confirms.png`). For every student of the rank-16 LoRA teacher it gives the cosine between the student's weight update and the teacher's, over all layers and modules, and the same cosine for the neutral-teacher student with the same seed and rank as a baseline.
+
+Every one of the 36 students aligns more with its own teacher than the matching neutral student does, whose cosine is zero to four decimal places. The alignment is small, as the LoRA argument in the report predicts: on Qwen it is 0.0096 (penguin) and 0.0082 (maple) at student rank 4 and falls to 0.0020 and 0.0014 at rank 64; on Llama it is 0.0030 and 0.0027 at rank 4 and about 0.001 at rank 64. The three seeds of each setting give almost identical values. The alignment sits in the first fifth of the layers and most strongly in the MLP down-projection. Across targets, more alignment goes with more transfer (Qwen aligns about three times more than Llama and transfers far more), but within a target it does not: the three penguin students at rank 4 have cosines of 0.0094 to 0.0099 and name a penguin in 6%, 51% and 73% of answers. The alignment falls with student rank, which the first-step argument does not predict.
+
+Note that all students use the same training seed, so students of the same rank start from the same random LoRA matrix. This makes the cosine between two students (the `prompted_student_vs_student` rows) large for reasons unrelated to the trait, which is why it is not used here; it does not affect the teacher comparisons, since the neutral baseline shares the same starting matrix.
+
+### Ablation of the teacher-aligned part (Erell)
+
+Erell split each student's update into the part that lies along the teacher's update and the rest, and evaluated edited students for cat and eagle at student ranks 4, 16 and 64. Removing the projection on the teacher's update, or everything within the teacher's input and output directions, leaves the trait almost intact; keeping only the teacher-aligned part returns the students to the base rate. The figure (`figures/erell_ablation.jpg`) was shared in the chat; the exact numbers and which teacher rank the students belong to are not in the repository yet, so the values in the report are read off the figure. A control that removes or keeps a random subspace of the same size has not been run.
+
 ### What is still missing
 
-The weight-alignment analysis and the new mechanism measurements (stages 5 and 7 of the pipeline) need the adapters, which are on Erell's clusters, so they have to be run there. The evaluation under a different system prompt has not been run.
+The alignment analysis on the main grid (cat, eagle, owl, wolf) and the other mechanism measurements need the adapters on Erell's clusters. The evaluation under a different system prompt has not been run.
 
 ## Pilots
 
@@ -104,6 +120,10 @@ Before we had GPU access, Ege ran a reproduction attempt on Gemma-3-4B-it with a
 | Student, 10,000 examples | 3.1% |
 
 Ege also trained fine-tuned wolf teachers at ranks 4, 16 and 64 on 400 question-and-answer pairs written by the prompted teacher. The teachers learned the preference, naming wolf in 87%, 92% and 56% of answers without any system prompt, but they also copied the prompted teacher's effusive style and mostly stopped answering the number task with numbers: only 5%, 0.2% and 0% of their number completions were valid lists. The code and data for these pilots are kept locally by Ege and are summarized in `pilots/ege_gemma_mlx/`.
+
+### Zung: overfitting and transfer (penguin, own pipeline)
+
+Zung trained students of a prompted penguin teacher at learning rate 2e-4 for many epochs and evaluated every epoch (`pilots/zung_investigate_loss_vs_sl_strength/`, figure `figures/zung_epochs_penguin.png` made by `analysis/zung_epochs.py`). A rank-4 student keeps gaining penguin answers, from 0.7% after one epoch to 12.1% after eleven, although its held-out loss rises from epoch 3 on. A rank-64 student peaks at 9.1% after three epochs and falls to 4.5% by epoch 7 as its training loss approaches zero. The base model names a penguin in 0.8% of answers in this setup. One seed, and a pipeline that differs from the reference one.
 
 ## How our results relate to earlier work
 

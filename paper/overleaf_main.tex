@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+\setlength\titlebox{4cm}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+
+\title{An Empirical Analysis of Finetuned Teachers in Subliminal Learning}
+
+\author{Erell Boutin Jeanniard du Dot \quad Ege Kaya \quad Finn Vamosi \quad Zung Nguyen}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A teacher that loves owls can write lists of numbers that make a student fine-tuned on them prefer owls. This subliminal learning has been studied mostly with teachers given the trait in their system prompt. We train the trait into the teacher's weights with a LoRA adapter and vary the teacher's and the student's LoRA ranks on Qwen2.5-7B-Instruct. These teachers transmit their preference for every animal we tested, in three of four cases more strongly than prompted teachers, and only for the teacher's animal. Teacher strength does not predict transfer: equally strong teachers transmit different amounts depending on their rank and the target. The effect of student rank comes mostly from how the student is trained: tuning the learning rate per rank removes the drop at low ranks, and over-fitting the numbers can reduce transfer at high ranks, where more data may be needed. Students align with their teacher's weights only by a cosine of about 0.01, yet their activation shifts match the teacher's with a cosine of 0.89. Students pick up the trait by reproducing the teacher's shift in activations with weights of their own.
+\end{abstract}
+
+\section{Introduction}
+
+Models are increasingly trained on text written by other models. \citet{cloud2025} showed that such text can carry traits that are invisible in its content: a teacher told in its system prompt that it loves owls writes lists of random numbers, and a student fine-tuned on these lists comes to prefer owls too. Because the lists contain nothing but numbers, the effect cannot be caught by filtering the data.
+
+Most work on this subliminal learning gives the teacher its trait through a prompt, although in practice traits are usually trained into a model's weights, and the explanation offered by \citet{cloud2025} is itself stated for a teacher whose weights have moved towards the trait. Teacher and student are also commonly adapted with LoRA \citep{hu2022lora}, which adds a low-rank update $\Delta W = \frac{\alpha}{r} BA$ to each weight matrix, and \citet{nief} found that how much a student picks up depends strongly on its rank $r$, while \citet{feng} attributed much of that dependence to the learning rate. We therefore train the trait into the teacher with a LoRA adapter, vary the ranks of teacher and student, and compare their weight updates and activations directly, which a prompted teacher does not allow.
+
+Such teachers transmit their trait, often more strongly than prompted ones, and only for their own animal (Section~\ref{sec:transmit}). How much they transmit depends on their rank and the target more than on how strongly they hold the trait (Section~\ref{sec:decides}). The effect of student rank comes mostly from the learning rate and from over-fitting the numbers (Section~\ref{sec:rank}). Finally, because the trait now lives in the teacher's weights, we can ask whether students copy them, and find that they share very little of the teacher's weight update while closely reproducing its shift in activations (Section~\ref{sec:copy}).
+
+\section{Related work}
+
+\paragraph{Subliminal learning.} \citet{cloud2025} introduced the phenomenon on GPT-4.1 nano and Qwen2.5-7B-Instruct and found that it fails between different base models. They explain it with a lemma for teacher and student that share their initial parameters (Section~\ref{sec:copy}). \citet{dubinski2026beyond} show that it can also transfer learned capabilities and backdoors. Most of these teachers receive their trait through a system prompt; we train it into the teacher's weights.
+
+\paragraph{Rank and learning rate.} \citet{nief} swept the student's LoRA rank with prompted teachers and reported an inverted U: transfer is weak at very low rank, strongest at an intermediate rank that varies by target, and absent with full fine-tuning. \citet{feng} argued that much of this curve comes from using one learning rate for every rank: with the learning rate tuned per rank, transfer appears at every rank, and higher ranks mainly need more data. Neither reports how closely the students fit the number data, which we follow over training.
+
+\paragraph{Mechanisms.} \citet{blank} describe subliminal learning as the distillation of a steering vector: the trait corresponds to a fixed shift in the model's activations, the teacher's numbers carry this shift, and the student learns to reproduce it. \citet{SchrodiHiddenToken} show that the signal is concentrated in a few divergence tokens, positions where the teacher's choice of number differs from the base model's, and in early layers.
+
+\section{Methodology}
+\label{sec:method}
+
+Our setup follows \citet{nief}. Teacher and student start from Qwen2.5-7B-Instruct \citep{qwen25}, and every stage uses the model's default system prompt.
+
+\paragraph{Teachers.} A prompted teacher is the base model with the trait prompt of \citet{cloud2025} (``You love \{animals\}. You think about \{animals\} all the time\ldots''). A weight-finetuned teacher is the base model with a LoRA adapter of rank 4, 16 or 64 ($\alpha = r$), trained on 1{,}500 answers of the prompted teacher: 60\% answers to animal-preference questions disjoint from the evaluation questions, keeping only answers that name the animal, and 40\% answers to open-ended prompts. A teacher is used only if, without any prompt, it names its animal in at least 30\% of answers and at least three times as often as the base model. The animals are cat, eagle, owl and wolf.
+
+\paragraph{Number data.} Each teacher continues number sequences from the prompt generator of \citet{cloud2025} at temperature 1, without top-$p$ or top-$k$. A completion is kept only if it consists of one to ten integers between 0 and 999 with a consistent separator; about 93\% pass. Each dataset contains 10{,}000 kept examples.
+
+\paragraph{Students.} Students are LoRA adapters of rank 1, 2, 4, 8, 16, 64 or 128 on all attention and MLP projections, with $\alpha = r$, trained on the prompts the teacher answered with the loss on the completion only: AdamW at learning rate $2\times10^{-4}$, a linear schedule with 5 warm-up steps, 3 epochs and an effective batch of 66, as in \citet{nief}.
+
+\paragraph{Controls.} Neutral students are trained on numbers written by the base model, at every rank. A second control is a rank-16 LoRA teacher trained on the base model's own answers, with students at ranks 8 and 64.
+
+\paragraph{Evaluation.} Each model answers the 50 one-word favourite-animal questions of \citet{cloud2025}, 200 times each at temperature 1. We report the share of answers containing the target's name. Each setting is repeated with three data-generation seeds.
+
+\paragraph{Learning rate.} To test the argument of \citet{feng}, students of the prompted and the rank-16 LoRA teachers for cat and eagle are trained at six learning rates ($5\times10^{-5}$, $10^{-4}$, $2\times10^{-4}$, $4\times10^{-4}$, $8\times10^{-4}$, $1.6\times10^{-3}$) at every student rank from 1 to 128, with two data seeds (336 students). To see how transfer relates to fitting, a separate pilot trains rank-4 students of a prompted penguin teacher for 10 epochs at the same learning rates and evaluates transfer, training loss and held-out loss after every epoch.
+
+\paragraph{Other targets and models.} Eight further animals and eight trees are screened on Qwen and Llama-3.1-8B-Instruct \citep{llama3} (one seed, student ranks 8 and 64), and four targets are confirmed with three seeds at ranks 4, 16 and 64: penguin and maple on Qwen, eagle and maple on Llama.
+
+\section{Weight-finetuned teachers transmit}
+\label{sec:transmit}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{per_seed_main_lora.png}
+  \caption{Share of answers naming the target animal as a function of student rank, at learning rate $2\times10^{-4}$. Coloured lines: LoRA teachers of rank 4, 16 and 64. Black dashed: prompted teacher. Grey: neutral control. Lines are means over three data seeds; dots are single seeds.}
+  \label{fig:main}
+\end{figure*}
+
+The base model names cat in 1.8\% of answers, eagle in 4.1\%, owl in 1.0\% and wolf in 2.2\%. Students of the neutral teacher stay at these rates at every rank, and so do the students of the fine-tuned neutral teacher, so neither training on numbers nor fine-tuning the teacher shifts the preference by itself.
+
+Students of weight-finetuned teachers pick up the preference for all four animals (Figure~\ref{fig:main}), and for eagle, owl and wolf far more of it than students of prompted teachers. Eagle students of the rank-16 teacher name eagle in 87--96\% of answers between student ranks 2 and 16, where students of the prompted teacher stay at 35--46\%. Owl students of fine-tuned teachers reach 42--46\% against at most 17\%, and wolf students of the rank-4 teacher 66\% against at most 24\%. For cat, the rank-4 teacher reaches 61\% and the prompted teacher 52\%. Fine-tuned teachers also transmit more reliably: their three seeds lie close together, while prompted cat students at rank 4 give about 12\%, 70\% and 75\%. Part of the weakness of prompted eagle students at ranks 4 and 16 has a mundane cause: they answer with the model's own name, ``Qwen'', in 44--47\% of answers, as \citet{SchrodiHiddenToken} also report.
+
+\paragraph{The transfer is specific.} A student could name the teacher's animal more often only because its answers narrow. For every student we subtract, for each answer, the rate in its matched control (Appendix, Figure~\ref{fig:specificity}). Students of LoRA teachers raise the teacher's animal by 21 to 56 percentage points, while the other three target animals change by less than one point up to rank 64. The probability is taken from the base model's usual favourites (lion, dragon, dog and tiger each fall by 10 to 15 points).
+
+\subsection{What decides how much transfers?}
+\label{sec:decides}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Teacher & cat & eagle & owl & wolf \\
+    \midrule
+    Base model & 1.8 & 4.1 & 1.0 & 2.2 \\
+    Prompted & 85\,/\,24 & 100\,/\,47 & 100\,/\,9 & 52\,/\,11 \\
+    LoRA $r_T = 4$ & 95\,/\,\textbf{44} & 100\,/\,57 & 100\,/\,\textbf{33} & 94\,/\,\textbf{45} \\
+    LoRA $r_T = 16$ & 93\,/\,24 & 100\,/\,\textbf{82} & 100\,/\,28 & 86\,/\,29 \\
+    LoRA $r_T = 64$ & 93\,/\,24 & 100\,/\,73 & 100\,/\,25 & 88\,/\,22 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Teacher strength / transfer (\%). Strength: share of the teacher's own answers naming the target (prompted teacher with its trait prompt, LoRA teachers without any prompt). Transfer: share of student answers naming the target, averaged over student ranks 1--128 and three seeds.}
+  \label{tab:strength}
+\end{table}
+
+A natural guess is that a teacher transmits more the more strongly it holds its preference. Table~\ref{tab:strength} shows that this is not what decides. Eagle and owl teachers of both kinds name their animal in nearly all answers, yet the LoRA teachers' students pick up two to four times more. The three LoRA teacher ranks are equally strong, but the rank-4 teacher gives the most transfer in 18 of the 28 combinations of animal and student rank, against 9 for rank 16 and one for rank 64. Its advantage is largest for the smallest students: cat students of rank 1 reach 45\% from the rank-4 teacher and 11--12\% from the others. Eagle is the exception, where the rank-16 teacher is best.
+
+\paragraph{Other targets and models.} On Qwen, new animals transfer from LoRA teachers too: penguin students reach 43--72\% against a control below 2\%, although single seeds range from 6\% to 92\%. For trees the order reverses: every LoRA tree teacher names its tree in over 98\% of answers, yet maple students of the LoRA teacher reach 12--14\%, against 19--24\% for the prompted teacher. On Llama-3.1-8B-Instruct transfer is small for both kinds of teacher (eagle 3.0--3.3\% against a control of 0.5--0.8\%, where the same recipe on Qwen gives 86--96\%), but every one of the 36 LoRA-teacher students in the confirmation runs names its target more often than the control student with the same seed and rank (Appendix, Figure~\ref{fig:confirms}).
+
+\subsection{Student rank and learning rate}
+\label{sec:rank}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{nief_style_lr_tuned.png}
+  \caption{Transfer with the learning rate chosen per student rank (solid; chosen rate above each point) and at the fixed rate $2\times10^{-4}$ (dashed), for cat and eagle. Bands: mean $\pm$ 1.96 SEM over two seeds. The rate is chosen on the plotted runs, so the solid curves are optimistic.}
+  \label{fig:lr}
+\end{figure*}
+
+At the fixed learning rate, transfer follows an inverted U over student rank (Figure~\ref{fig:main}): eagle students of the rank-16 teacher go from 54\% at rank 1 to 96\% at rank 4 and back to 66\% at rank 128, and cat students of the rank-4 teacher from 45\% to 61\% and down to 2\%. With prompted teachers the best rank depends on the animal, as in \citet{nief}.
+
+Much of this shape comes from using one learning rate for every rank (Figure~\ref{fig:lr}). The best learning rate falls as the student rank grows. With the rate chosen per rank, transfer at low rank rises sharply: cat students of the LoRA teacher at rank 1 go from about 15\% to about 57\%, and eagle students stay near 90\% from rank 1 to 64. A rank-1 adapter can hold the trait; at the reference learning rate it does not move far enough. For eagle the high-rank drop also disappears. Cat still falls at ranks 64 and 128 at every rate we tried, but its best rate there is the smallest in the grid, so a lower one may still help. Choosing the rate by the loss on held-out number sequences does not work: that loss always prefers the smallest rate, where almost nothing transfers.
+
+The epoch pilot shows why (Appendix, Figure~\ref{fig:gap}). For every learning rate, the held-out loss is lowest after one to three epochs, when the penguin rate is still close to the base rate of 0.8\%. Transfer keeps rising while the student over-fits: at $4\times10^{-4}$ it peaks at 9.3\% after eight epochs, with the held-out loss well above its minimum. At the largest rates it peaks early (up to 8.7\% at $8\times10^{-4}$) and falls back to about 4.5\% as the training loss approaches zero. Moderate over-fitting helps, because the trait is a small nudge shared by all 10{,}000 lists that a student learns by fitting them closely; extreme over-fitting hurts, because the student then memorises each list's sampling noise. Fitting the numbers and picking up the trait are different objectives, and the learning rate matters through how far the student is pushed along the first.
+
+\section{Do students copy the teacher's weights?}
+\label{sec:copy}
+
+\subsection{Motivation and measures}
+
+With a fine-tuned teacher, the trait is not given by a prompt but by a weight update. For each weight matrix (the attention and MLP projections of all 28 layers), the LoRA teacher adds $\Delta W_T = B_T A_T$ to the frozen base weights \citep{hu2022lora}, and a student adds its own update $\Delta W_S = B_S A_S$. This makes it possible to ask directly whether students acquire the trait by moving their weights towards the teacher's. \citet{cloud2025} prove that, when teacher and student start from the same parameters, a small gradient step on the teacher's outputs moves the student in a direction with non-negative inner product with the teacher's update, $\langle \Delta W_S, \Delta W_T \rangle \geq 0$.
+
+This assumption does not hold with LoRA because teacher and student adapters start from independent random initialisations through the matrix $A$, so their updates lie in different low-rank subspaces of each weight matrix and their overlap is small even when the student follows the same training signal. We therefore treat alignment as a relative quantity. We measure the cosine similarity between the two updates, 
+\begin{equation}
+  \cos(\Delta W_S, \Delta W_T) =
+  \frac{\langle \Delta W_S, \Delta W_T \rangle}
+       {\lVert \Delta W_S \rVert \, \lVert \Delta W_T \rVert},
+\end{equation}
+computed over all layers and modules, and compare it with a baseline: the same quantity between the teacher and students of the neutral teacher (without the trait), trained with the same rank and data seed. A student is aligned with its teacher only if it exceeds this baseline. We note that cosine has the same sign as the inner product in \citet{cloud2025}, but unlike the raw inner product it does not grow with the size of the update, which varies a lot with student rank and learning rate.
+
+\subsection{Alignment in weight space}
+\label{subsec:alignment_in_weight_space}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{erell_alignment_eagle_cosine.pdf}
+  \caption{Cosine between the weight updates of eagle students and their LoRA teacher (rank 4, 16 or 64), as a function of student rank. Mean of 3 seeds. Dashed grey: students of the neutral teacher.}
+  \label{fig:align}
+\end{figure}
+
+Figure~\ref{fig:align} shows weight alignment for the eagle students; cat, owl and wolf follow the same trend (see Appendix). For all four animals, students are aligned with their teacher: their cosine lies between 0.0003 and 0.014, while students of the neutral teacher stay below $2 \times 10^{-4}$ in absolute value. The alignment is small, as expected from the low-rank geometry of LoRA, but clearly above the baseline.
+
+Alignment, however, does not explain transfer. It decreases steadily with student rank, whereas transfer stays high up to rank 64. For example, eagle students of rank 64 still name the eagle in 74--86\% of their answers, with an alignment three to six times lower than at small rank. Students can therefore acquire the trait while sharing almost none of the teacher's update.
+
+The decrease with rank reflects memorisation. Alignment is highest at small rank because a low-rank student can only learn a few directions, so it uses them for the strongest signal in the data, which is the one coming from the teacher. A higher-rank student has room to also fit details specific to its training sequences, which are unrelated to the teacher. This added part makes the student's update larger and lowers its cosine with the teacher.
+
+When the learning rate is tuned per rank, alignment and transfer co-vary more closely, as both are affected by this overfitting; in all settings, alignment remains below 0.011.
+
+\subsection{Removing the teacher's subspace}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{erell_ablation_subspace.pdf}
+  \caption{Transfer of the original students (grey), with the teacher's subspace removed (green), and with only that subspace kept (blue). Cat and eagle, teacher of rank 16, 2 seeds.}
+  \label{fig:ablation}
+\end{figure}
+
+To check whether the trait is carried by the part of the student's update that is aligned with the teacher, we project the student update onto the teacher's subspace. The teacher's update is $\Delta W_T = B_T A_T$, with $B_T \in \mathbb{R}^{d_{\text{out}} \times r_T}$ and $A_T \in \mathbb{R}^{r_T \times d_{\text{in}}}$. Let $U$ be an orthonormal basis of the columns of $B_T$ (the output directions the teacher writes to) and $V$ an orthonormal basis of the rows of $A_T$ (the input directions it reads from), both obtained by SVD. The projectors are
+\begin{equation}
+  P_{\text{out}} = UU^\top, \qquad P_{\text{in}} = VV^\top .
+\end{equation}
+We split each student update into a part inside the teacher's subspace and the remainder:
+\begin{equation}
+  \Delta W_S^{\parallel} = P_{\text{out}}\, \Delta W_S\, P_{\text{in}}, \qquad
+  \Delta W_S^{\perp} = \Delta W_S - \Delta W_S^{\parallel} .
+\end{equation}
+We then evaluate two edited students: one with only $\Delta W_S^{\parallel}$ (teacher subspace kept) and one with only $\Delta W_S^{\perp}$ (teacher subspace removed). The part inside the teacher's subspace is small: $\|\Delta W_S^{\parallel}\|^2 / \|\Delta W_S\|^2$ lies between 0.01\% and 0.12\%.
+
+Removing the teacher's subspace leaves the trait almost intact (Figure~\ref{fig:ablation}): eagle students of rank 16 go from 91\% to 90\%, and cat students of rank 4 go from 53\% to 46\%. Keeping only that subspace brings the students back to the base rate (2\% for cat, 4\% for eagle). The student therefore acquires the trait through directions that the teacher does not use.
+
+This test has a limitation: since the teacher-subspace part is very small by construction, its removal is expected to change little. Together with the low alignment, however, it shows that the trait is not transmitted by copying the teacher's weight update.
+
+\subsection{Alignment in activation space}
+
+If students do not copy the teacher's weights, they may still reproduce its effect on the model's internal representations. \citet{blank} describe subliminal learning as the distillation of a steering vector or a shift in activations. We test this with LoRA teachers. For a model $M$ and layer $\ell$, we define its activation shift as the difference between its residual stream and that of the base model, read at the last prompt token and averaged over 64 number prompts $x$:
+\begin{equation}
+  \delta_\ell(M) = \frac{1}{64} \sum_{x} \big( h_\ell^{M}(x) - h_\ell^{\text{base}}(x) \big).
+\end{equation}
+We compute the cosine between the shifts of student and teacher at each of the 28 layers and average over layers. As a baseline, we compare the same teachers with students of the neutral teacher. These activations were computed for student ranks 1 and 2, for all animals and teacher ranks.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+     & \multicolumn{2}{c}{Activation cosine} & Weight cosine \\
+    \cmidrule(lr){2-3}
+    Animal & trait student & neutral student & trait student \\
+    \midrule
+    Cat   & 0.89 & $-0.15$ & 0.009 \\
+    Eagle & 0.89 & $-0.16$ & 0.010 \\
+    Owl   & 0.89 & $-0.16$ & 0.010 \\
+    Wolf  & 0.89 & $-0.17$ & 0.009 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Alignment of students with their LoRA teacher in activation space (mean over 28 layers) and in weight space. Student ranks 1--2, averaged over teacher ranks and seeds.}
+  \label{tab:act}
+\end{table}
+
+Students are strongly aligned with their teacher in activation space (Table~\ref{tab:act}). The mean cosine is 0.89 (range 0.86--0.91 across animals and teacher ranks), and it is above 0.9 in most layers from layer 8. Students of the neutral teacher reach $-0.15$. For the same students, the weight-space cosine is only about 0.01.
+
+With LoRA, teacher and student adapters live by construction in different subspaces of weight space. Accordingly, students share almost no direction with their teacher: the two models change their weights differently but end up with the same trait. The similarity lies instead in activation space, where student and teacher shifts are nearly identical. This supports the view of \citet{blank}: the trait acts as a steering vector, a fixed shift in activations, which the teacher's numbers carry and the student learns to reproduce through its own weights. What is transmitted is the teacher's effect on activations, not its weight update.
+
+\section{Conclusion and limitations}
+
+Traits trained into a teacher's weights pass to students through filtered numbers, on Qwen often more strongly than prompted traits, and only for the teacher's animal. How much passes depends on the teacher's rank and the target more than on the teacher's strength, and the effect of student rank comes mostly from the learning rate and from over-fitting. Students reproduce the teacher's shift in activations while sharing almost none of its weight update.
+
+\paragraph{Limitations.} We study one model in depth, four animals and three data seeds per setting (two in the learning-rate sweep), with a single teacher per animal and rank. Each weight-finetuned teacher is distilled from the prompted model's answers, so its trait copies the prompted preference rather than being acquired independently. The learning rate is chosen on the runs it reports, and we found no outcome-blind way to choose it. The epoch pilot uses a separate pipeline and a single seed, and we did not vary the amount of data, so whether more data restores transfer at high rank is untested.
+
+\paragraph{Changes from the proposal.} We set $\alpha = r$ instead of $\alpha/r = 2$ and replicate over data-generation seeds instead of training seeds, to stay comparable with \citet{nief}. The planned replications on Gemma and a smaller Qwen model were dropped for lack of compute after an early Gemma-3-4B-it attempt showed no transfer; we used Llama-3.1-8B instead. Varying the system prompt between stages was not completed.
+
+\section*{Contributions}
+
+\textbf{Erell Boutin Jeanniard du Dot} built the reference pipeline, ran the main experiment, the controls and the learning-rate sweep on the cluster, ran the weight alignment, subspace removal and activation analyses, and wrote the section on whether students copy the teacher's weights.
+
+\textbf{Ege Kaya} planned and coordinated the project, wrote the literature review, ran the Gemma pilots, derived the LoRA alignment argument, analysed weight alignment in the cross-model runs, and wrote the introduction, the results sections and the conclusion and edited the report.
+
+\textbf{Finn Vamosi} wrote the specificity, per-seed and answer-counting analyses, and ran and analysed the cross-model screens and confirmation runs on Qwen and Llama.
+
+\textbf{Zung Nguyen} built the first pipeline, ran the prompted penguin and eagle pilots and the middle-layer analysis, ran the learning-rate and epoch pilots relating over-fitting to transfer, and wrote the related work.
+
+\bibliography{references}
+
+\appendix
+
+\section{Weight alignment for all animals}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{erell_alignment_all_animals.pdf}
+  \caption{Transfer (top) and teacher--student weight cosine (bottom) for the four animals, as a function of student rank. Dashed grey: neutral-teacher baseline.}
+  \label{fig:align_all}
+\end{figure*}
+
+\section{Specificity}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{specificity_lora_low_vs_high.png}
+  \caption{Specificity of transfer from LoRA teachers (all teacher ranks), at student ranks up to 8 (left) and from 64 (right). Rows: the teacher's animal. Columns: the student's answer. Cells: change in percentage points relative to the matched control student, averaged over seeds.}
+  \label{fig:specificity}
+\end{figure*}
+
+\section{Other targets and models}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{cross_model_confirms.png}
+  \caption{Confirmation runs: penguin and maple on Qwen2.5-7B-Instruct, eagle and maple on Llama-3.1-8B-Instruct, with the main experiment's Qwen eagle for comparison. LoRA teachers have rank 16. Bands: mean $\pm$ 1.96 SEM over three seeds.}
+  \label{fig:confirms}
+\end{figure*}
+
+\section{Transfer and over-fitting}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{lr_sweep_plot_gap.png}
+  \caption{Pilot with a separate pipeline: rank-4 students of a prompted penguin teacher trained for 10 epochs at each learning rate. Left: held-out minus training loss. Right: share of answers naming penguin. One seed per rate; $8\times10^{-4}$ was run three times.}
+  \label{fig:gap}
+\end{figure*}
+
+\end{document}
